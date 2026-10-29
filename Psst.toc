@@ -1,7 +1,8 @@
 ## Interface: 30300
 ## Title: Psst!
+## Author: Petar Petrov
 ## Notes: Whisper me the secret word and I'll invite you. Converts to raid if the party is full.
-## Version: 1.0
+## Version: 1.0.1
 ## SavedVariables: PsstDB
 
 Psst.lua

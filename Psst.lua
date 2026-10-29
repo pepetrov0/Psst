@@ -1,7 +1,8 @@
 -- Psst! - whisper the secret word, get invited.
 -- WoW WotLK 3.3.5 (Interface 30300)
 
-local ADDON = "Psst!"
+local TAG = "|cff33ff99Psst!|r"
+local ADDON_VERSION = GetAddOnMetadata("Psst", "Version") or "?"
 local COOLDOWN = 5        -- seconds between handling whispers from the same player
 local CONVERT_TIMEOUT = 5 -- seconds to wait for party -> raid conversion
 
@@ -11,7 +12,15 @@ local pending = nil       -- { name = "...", expires = time } while waiting for 
 local lastSeen = {}       -- [lowername] = time
 
 local function Print(msg)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff66ccff" .. ADDON .. "|r " .. msg)
+    DEFAULT_CHAT_FRAME:AddMessage(TAG .. " " .. msg)
+end
+
+local function Log(msg)
+    DEFAULT_CHAT_FRAME:AddMessage(TAG .. " " .. msg)
+end
+
+local function LogLoad(hint)
+    Log("v" .. ADDON_VERSION .. " loaded." .. (hint and (" " .. hint) or ""))
 end
 
 local function Trim(s)
@@ -214,10 +223,9 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         for k, v in pairs(defaults) do
             if PsstDB[k] == nil then PsstDB[k] = v end
         end
-        if PsstDB.word == "" then
-            Print("loaded. Set your secret with |cffffff00/psst word <secret>|r")
-        else
-            Print("loaded. " .. (PsstDB.enabled and "Enabled." or "Disabled."))
+        LogLoad(PsstDB.word == "" and "Set your secret with |cffffff00/psst word <secret>|r" or nil)
+        if PsstDB.word ~= "" then
+            Print(PsstDB.enabled and "Enabled." or "Disabled.")
         end
 
     elseif event == "CHAT_MSG_WHISPER" then
