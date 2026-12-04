@@ -165,6 +165,9 @@ local function CanInviteInRaid()
     return IsRaidLeader() or IsRaidOfficer()
 end
 
+local frame = CreateFrame("Frame")
+frame:Hide() -- hidden frames still get events; shown only to run OnUpdate while an invite is pending
+
 local function TryInvite(name)
     local raidCount = GetNumRaidMembers()
     local partyCount = GetNumPartyMembers()
@@ -194,6 +197,7 @@ local function TryInvite(name)
         if partyCount + 1 >= 5 then
             -- 5/5: convert to raid first, then invite once the roster updates
             pending = { name = name, expires = GetTime() + CONVERT_TIMEOUT }
+            frame:Show()
             ConvertToRaid()
             Print("Party full, converting to raid for " .. name .. "...")
             return
@@ -210,7 +214,6 @@ local function TryInvite(name)
     Print("Invited " .. name .. ".")
 end
 
-local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("CHAT_MSG_WHISPER")
 frame:RegisterEvent("RAID_ROSTER_UPDATE")
@@ -259,7 +262,9 @@ end)
 
 -- Expire a pending invite if the raid conversion never happened
 frame:SetScript("OnUpdate", function(self, elapsed)
-    if pending and GetTime() > pending.expires then
+    if not pending then
+        self:Hide()
+    elseif GetTime() > pending.expires then
         Print("Raid conversion didn't go through, invite for " .. pending.name .. " cancelled.")
         pending = nil
     end
