@@ -91,3 +91,7 @@ Psst/
 ├── Psst.toc    # Addon metadata (Interface 30300, SavedVariables)
 └── Psst.lua    # All the logic: whisper matching, invites, commands
 ```
+
+## License
+
+[MIT](LICENSE)
